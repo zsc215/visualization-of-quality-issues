@@ -1,0 +1,36 @@
+name: 每日问题收集表 → 质量看板自动同步
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: dashboard-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 同步飞书数据并生成看板
+        working-directory: ./quality-dashboard
+        env:
+          FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
+          FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
+          FEISHU_BASE_TOKEN: ${{ secrets.FEISHU_BASE_TOKEN }}
+          SOURCE_URL: https://ai2robotics.feishu.cn/wiki/O9CgwmQqlimfXLkNmYTctwbUnUb
+        continue-on-error: true
+        run: node scripts/sync.mjs
+      - name: 发布到 surge.sh
+        env:
+          SURGE_LOGIN: ${{ secrets.SURGE_LOGIN }}
+          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
+        run: npx surge --project ./quality-dashboard --domain wh-quality-dashboard.surge.sh
+      - name: 输出同步状态
+        working-directory: ./quality-dashboard
+        run: cat data/sync_status.json
