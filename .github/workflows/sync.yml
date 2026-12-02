@@ -1,14 +1,16 @@
 name: 每日问题收集表 → 质量看板自动同步
 
+# 定时：每 5 分钟拉一次飞书数据，并重新发布到 GitHub Pages。
 on:
   schedule:
-    - cron: '*/30 * * * *'
-  workflow_dispatch:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:   # 允许在 GitHub 页面手动点「Run workflow」立即同步
 
 concurrency:
   group: dashboard-sync
   cancel-in-progress: false
 
+# GitHub Pages 部署所需权限
 permissions:
   contents: read
   pages: write
@@ -37,6 +39,7 @@ jobs:
           FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
           FEISHU_BASE_TOKEN: ${{ secrets.FEISHU_BASE_TOKEN }}
           SOURCE_URL: https://ai2robotics.feishu.cn/wiki/O9CgwmQqlimfXLkNmYTctwbUnUb
+        # 同步失败也继续发布，让看板显示告警而不是静默旧数据
         continue-on-error: true
         run: node scripts/sync.mjs
 
