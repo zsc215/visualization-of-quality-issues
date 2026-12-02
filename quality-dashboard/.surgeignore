@@ -1,0 +1,7 @@
+scripts/
+data/ndjson/
+.github/
+node_modules/
+*.md
+.env
+.env.*
