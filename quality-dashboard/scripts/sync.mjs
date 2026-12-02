@@ -103,9 +103,12 @@ const first = v => {
 };
 const asDate = v => {
   if (!v) return null;
-  if (typeof v === 'number') return new Date(v).toISOString().slice(0, 10);
-  return String(v).slice(0, 10);
+  // 飞书日期是东八区零点的毫秒时间戳；toISOString() 按 UTC 会少一天，先 +8h 再取日期
+  if (typeof v === 'number') return new Date(v + 8 * 3600 * 1000).toISOString().slice(0, 10);
+  const m = String(v).match(/^(\d{4}-\d{2}-\d{2})/);
+  return m ? m[1] : String(v).slice(0, 10);
 };
+
 function isoWeek(date) {
   if (!date) return null;
   const dt = new Date(`${date}T00:00:00Z`);
