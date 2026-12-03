@@ -125,13 +125,13 @@
           var t = new Date(String(s.last_checked_at).replace(/-/g, "/")).getTime();
           if (!isNaN(t) && Date.now() - t > 30 * 60 * 1000) {
             stale = true;
-            reason += " 本机同步服务已超过 30 分钟未检查数据，可能已停止。";
+            reason += " 云端定时任务已超过 30 分钟未同步，可能延迟或暂停。";
           }
         }
         if (stale) {
-          a.innerHTML = "<b>⚠ 数据未同步</b> —— 当前显示的仍是 " + esc(BASE || "—") +
+          a.innerHTML = "<b>⚠ 数据更新延迟</b> —— 当前显示的仍是 " + esc(BASE || "—") +
             " 的数据，飞书里的最新改动还没有上来。" + esc(reason) +
-            " 请联系看板维护者重新授权飞书并检查自动同步任务。";
+            " 如需立即更新，请到 GitHub Actions 手动运行一次同步任务。";
           a.className = "cw-alert show";
           bar.className = "cwbar off";
           set("cw-mode", "数据同步异常");
