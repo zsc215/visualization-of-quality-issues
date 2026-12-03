@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>月度质量看板 · 每日问题收集表</title>
+<style>
+:root{
+  --bg:#f4f6fa; --card:#fff; --line:#e6eaf1; --ink:#1b2436; --sub:#6d7a90;
+  --blue:#3a6df0; --blue-soft:#eaf0ff; --red:#e14b4b; --red-soft:#fdeeee;
+  --green:#12996b; --green-soft:#e8f7f1; --orange:#f0a132; --purple:#8462e8;
+  --cyan:#31a9c4; --gray:#aab4c5;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1360px;margin:0 auto;padding:28px 24px 60px}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:.5px;font-weight:700}
+.sub{color:var(--sub);font-size:13px}
+.sub a{color:var(--blue);text-decoration:none}
+.sub a:hover{text-decoration:underline}
+.navlink{color:var(--purple);font-weight:600;text-decoration:none}
+.navlink:hover{text-decoration:underline}
+.badge{display:inline-block;background:var(--purple-soft,#f0ebff);color:var(--purple);border-radius:6px;
+  padding:2px 9px;font-size:12px;font-weight:600;margin-left:8px}
+.stamp{color:var(--sub);font-size:12px;text-align:right;line-height:1.9}
+
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--card);
+  border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:18px;
+  box-shadow:0 1px 3px rgba(20,40,80,.04)}
+.filters label{font-size:12px;color:var(--sub);display:block;margin-bottom:4px;font-weight:600}
+select,input[type=text]{border:1px solid var(--line);background:#fbfcfe;color:var(--ink);
+  border-radius:8px;padding:8px 11px;font-size:13px;outline:none;min-width:170px;font-family:inherit}
+select:focus,input:focus{border-color:var(--blue);background:#fff}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;
+  padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit;transition:.15s}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{opacity:.9;color:#fff}
+.spacer{flex:1}
+.hint{font-size:12px;color:var(--sub)}
+.week-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);
+  border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin-bottom:18px;
+  box-shadow:0 1px 3px rgba(20,40,80,.04)}
+.week-chips .lab{font-size:12px;color:var(--sub);font-weight:600;margin-right:4px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:18px;
+  padding:5px 13px;font-size:12px;cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap}
+.chip:hover{border-color:var(--purple);color:var(--purple)}
+.chip.on{background:var(--purple);border-color:var(--purple);color:#fff;font-weight:700}
+.chip .cnt{opacity:.75;font-size:11px;margin-left:4px}
+.period-tag{font-size:11px;font-weight:600;color:var(--purple);background:#f0ebff;
+  border-radius:5px;padding:2px 8px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;
+  box-shadow:0 1px 3px rgba(20,40,80,.04);position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--purple)}
+.kpi.warn::before{background:var(--red)} .kpi.good::before{background:var(--green)}
+.kpi .k-label{font-size:12px;color:var(--sub);margin-bottom:6px;font-weight:600}
+.kpi .k-val{font-size:27px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.kpi .k-unit{font-size:12px;color:var(--sub);font-weight:500;margin-left:3px}
+.kpi .k-foot{font-size:11.5px;color:var(--sub);margin-top:6px}
+.up{color:var(--red);font-weight:700} .down{color:var(--green);font-weight:700} .flat{color:var(--sub)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.grid3eq{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;
+  box-shadow:0 1px 3px rgba(20,40,80,.04);min-width:0}
+.card h3{font-size:15px;margin:0 0 3px;font-weight:700}
+.card .desc{font-size:12px;color:var(--sub);margin-bottom:14px}
+.card .head-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:inherit}
+.wk-hit{cursor:pointer}
+.wk-hit:hover .hit-bg{fill:rgba(132,98,232,.08)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--sub);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+.dist{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.dist-list{flex:1;min-width:180px}
+.dist-row{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:8px}
+.dist-row i{width:9px;height:9px;border-radius:3px;flex:none}
+.dist-row .n{color:var(--ink);font-weight:600;min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+.dist-row .p{color:var(--sub);font-size:11.5px;min-width:42px;text-align:right}
+.dist-row .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar-row{display:grid;grid-template-columns:96px 1fr 42px;align-items:center;gap:10px;font-size:12.5px}
+.bar-row.wide{grid-template-columns:195px 1fr 38px}
+.issue-prod{display:inline-block;font-size:10px;font-weight:700;color:var(--purple);background:#f0ebff;border-radius:4px;padding:1px 5px;margin-right:5px;vertical-align:1px}
+.bar-row .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.bar-track{background:#f0f3f8;border-radius:5px;height:16px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;transition:width .4s ease}
+.bar-row .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;background:#f0f3f8}
+.stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;min-width:0}
+.stack-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:12px;color:var(--sub)}
+.stack-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+
+.summary-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px;white-space:nowrap}
+th{background:#f7f9fc;color:var(--sub);font-weight:700;text-align:left;padding:10px 12px;
+  border-bottom:1px solid var(--line)}
+td{padding:9px 12px;border-bottom:1px solid #f0f2f7;color:var(--ink)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbfe}
+tr.cur td{background:#f6f2ff}
+th.r,td.r{text-align:right}
+.tag{display:inline-block;padding:1px 8px;border-radius:5px;font-size:11px;font-weight:600}
+.tag.red{background:var(--red-soft);color:var(--red)}
+.tag.green{background:var(--green-soft);color:var(--green)}
+.tag.orange{background:#fff3e2;color:#c47c14}
+.tag.blue{background:var(--blue-soft);color:var(--blue)}
+.tag.gray{background:#f0f2f7;color:var(--sub)}
+.tag.purple{background:#f0ebff;color:var(--purple)}
+.desc-cell{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub)}
+.empty{text-align:center;color:var(--sub);padding:36px 0;font-size:13px}
+
+.tbl-tools{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.tbl-wrap{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:9px}
+th.sticky{position:sticky;top:0;z-index:1}
+
+.note{background:#fff;border:1px solid var(--line);border-left:3px solid var(--orange);
+  border-radius:10px;padding:14px 18px;font-size:12.5px;color:var(--sub);line-height:1.9}
+.note b{color:var(--ink)}
+.note ul{margin:6px 0 0;padding-left:20px}
+footer{text-align:center;color:var(--sub);font-size:12px;margin-top:26px}
+
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.grid3,.grid3eq{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.grid3,.grid3eq{grid-template-columns:1fr}
+  .wrap{padding:18px 14px 40px}.stamp{text-align:left}}
+@media print{body{background:#fff}.filters,.tbl-tools,.btn{display:none}
+  .card,.kpi{box-shadow:none;break-inside:avoid}.tbl-wrap{max-height:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <h1>月度质量看板<span class="badge" id="scope-badge">全部供应商</span></h1>
+    <div class="sub">数据源：<a href="https://ai2robotics.feishu.cn/wiki/O9CgwmQqlimfXLkNmYTctwbUnUb" target="_blank">飞书 · 每日问题收集表</a>
+      &nbsp;·&nbsp;<span id="range-text"></span>
+      &nbsp;·&nbsp;<a href="index.html" class="navlink">周看板</a>
+      &nbsp;·&nbsp;<span style="color:var(--purple);font-weight:700">月看板</span>
+      &nbsp;·&nbsp;<a href="daily.html" class="navlink">日看板 →</a></div>
+  </div>
+  <div class="stamp" id="stamp"></div>
+</header>
+
+<section class="filters">
+  <div><label>供应商 / 数据表</label><select id="f-supplier"></select></div>
+  <div><label>统计月份</label><select id="f-month"></select></div>
+  <div><label>关键词</label><input type="text" id="f-kw" placeholder="搜索不良品 / 问题描述 / SN"></div>
+  <button class="btn" id="btn-reset">重置筛选</button>
+  <div class="spacer"></div>
+  <button class="btn" id="btn-refresh" style="display:none">刷新数据</button>
+  <button class="btn primary" id="btn-export">导出当前明细 CSV</button>
+</section>
+
+<section class="week-chips" id="month-chips"></section>
+
+<section class="kpis" id="kpis"></section>
+
+<div class="grid2">
+  <section class="card">
+    <div class="head-row"><div><h3>月度问题趋势</h3><div class="desc">柱=问题记录数（左轴），线=不良品数量（右轴）；点击柱子可下钻该月</div></div></div>
+    <div id="trend"></div>
+    <div class="legend"><span><i style="background:var(--purple)"></i>问题记录数</span>
+      <span><i style="background:var(--orange)"></i>不良品数量</span>
+      <span><i style="background:#e6ddff"></i>已选月份</span></div>
+  </section>
+  <section class="card">
+    <div class="head-row"><div><h3>不良类型构成<span class="period-tag" id="pt-defect"></span></h3><div class="desc">按当前供应商 + 月份统计，含未分类记录</div></div></div>
+    <div id="defect-donut"></div>
+  </section>
+</div>
+
+<section class="card" style="margin-bottom:16px">
+  <div class="head-row"><div><h3>月度汇总对比</h3><div class="desc">各自然月核心指标横向对比；点击行可切换统计月份（受供应商筛选影响）</div></div></div>
+  <div class="summary-wrap" id="month-summary"></div>
+</section>
+
+<div class="grid3">
+  <section class="card">
+    <h3>处理状态<span class="period-tag" id="pt-status"></span></h3><div class="desc">来自各表「处理状态」字段</div>
+    <div id="status-chart"></div>
+  </section>
+  <section class="card">
+    <h3>返修闭环进展<span class="period-tag" id="pt-closure"></span></h3><div class="desc">按「寄出返修日期 / 返回时间」判定</div>
+    <div id="closure-chart"></div>
+  </section>
+  <section class="card">
+    <h3>批次分布<span class="period-tag" id="pt-batch"></span></h3><div class="desc">来自「批次」字段</div>
+    <div id="batch-chart"></div>
+  </section>
+</div>
+
+<div class="grid3eq">
+  <section class="card">
+    <h3>供应商问题数 TOP10<span class="period-tag" id="pt-supplier"></span></h3><div class="desc">按问题记录条数排序，点击可筛选该供应商</div>
+    <div id="supplier-bar"></div>
+  </section>
+  <section class="card">
+    <h3>高发不良品 TOP10<span class="period-tag" id="pt-product"></span></h3><div class="desc">按问题记录条数排序</div>
+    <div id="product-bar"></div>
+  </section>
+  <section class="card">
+    <h3>异常问题 TOP10<span class="period-tag" id="pt-issue"></span></h3><div class="desc">按「问题描述」出现次数排序，点击可筛选该描述</div>
+    <div id="issue-bar"></div>
+  </section>
+</div>
+
+<section class="card" style="margin-bottom:16px">
+  <div class="head-row"><div><h3>问题明细</h3><div class="desc" id="table-desc"></div></div></div>
+  <div class="tbl-tools">
+    <span class="hint" id="table-count"></span>
+    <div class="spacer"></div>
+    <button class="btn" id="btn-more">显示全部</button>
+  </div>
+  <div class="tbl-wrap"><table id="tbl"><thead><tr>
+    <th class="sticky">日期</th><th class="sticky">月份</th><th class="sticky">供应商</th><th class="sticky">不良品</th><th class="sticky">不良类型</th><th class="sticky">批次</th>
+    <th class="sticky">数量</th><th class="sticky">处理状态</th><th class="sticky">闭环</th><th class="sticky">问题描述</th>
+  </tr></thead><tbody id="tbody"></tbody></table></div>
+</section>
+
+<section class="note" id="note"></section>
+
+<footer>数据由飞书多维表格实时读取生成 · 仅供内部质量分析使用</footer>
+</div>
+
+<script src="dashboard_data.js"></script>
+<script>window.CLOUD_CONFIG={pollMs:20000};</script>
+<script src="cloud-watch.js"></script>
+<script id="payload" type="application/json">{}</script>
+<script>
+(function(){
+"use strict";
+var EMBEDDED = JSON.parse(document.getElementById('payload').textContent);
+var LIVE = (typeof window !== 'undefined' && typeof window.LIVE_DATA === 'object' && window.LIVE_DATA &&
+            window.LIVE_DATA.records && window.LIVE_DATA.records.length) ? true : false;
+var DATA = LIVE ? window.LIVE_DATA : EMBEDDED;
+var META = DATA.meta, ALL = DATA.records;
+var state = { supplier:'ALL', month:'ALL', kw:'', all:false };
+var STATE_KEY = 'dash_state_month';
+try{var _sv=sessionStorage.getItem(STATE_KEY);if(_sv){var _so=JSON.parse(_sv);
+  state.supplier=_so.supplier||'ALL';state.month=_so.month||'ALL';state.kw=_so.kw||'';state.all=!!_so.all;}}catch(e){}
+
+var C = {blue:'#3a6df0',red:'#e14b4b',green:'#12996b',orange:'#f0a132',purple:'#8462e8',
+         cyan:'#31a9c4',gray:'#aab4c5',pink:'#e87ea6',teal:'#4bbfa3'};
+var PALETTE = [C.purple,C.orange,C.red,C.blue,C.cyan,C.green,C.pink,C.gray,C.teal];
+var DEFECT_COLORS = {'功能不良':C.red,'配件不良':C.orange,'外观不良':C.purple,'尺寸不良':C.cyan,
+  '尺寸异常':C.cyan,'未分类':C.gray};
+var STATUS_COLORS = {'已处理':C.green,'进行中':C.orange,'未填写':C.gray};
+var CLOSURE_COLORS = {'已返回':C.green,'已寄出返修':C.blue,'未闭环':C.red};
+
+var MONTHS = uniq(ALL.filter(function(r){return r.date;}).map(function(r){return r.date.slice(0,7);})).sort();
+function uniq(a){return a.filter(function(v,i){return a.indexOf(v)===i;});}
+function monthShort(m){return m?m.slice(5)+'月':m;}
+function monthFull(m){return m?m.slice(0,4)+'年'+monthShort(m):m;}
+function sum(a,f){var s=0;for(var i=0;i<a.length;i++)s+=f(a[i]);return s;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function countBy(rows,key){var m={};rows.forEach(function(r){var k=r[key]||'未填写';m[k]=(m[k]||0)+1;});
+  return Object.keys(m).map(function(k){return [k,m[k]];}).sort(function(a,b){return b[1]-a[1];});}
+function pct(n,d){return d?Math.round(n/d*1000)/10:0;}
+function deltaHtml(cur,prev,unit){
+  if(prev===null)return '<span class="flat">— 无对比月份</span>';
+  var d=cur-prev;
+  if(d===0)return '<span class="flat">环比持平</span>';
+  var cls=d>0?'up':'down', arrow=d>0?'▲':'▼';
+  return '<span class="'+cls+'">'+arrow+' '+Math.abs(d)+(unit||'')+'</span> <span style="color:var(--sub)">环比上月 ('+prev+')</span>';
+}
+
+function baseRows(){return state.supplier==='ALL'?ALL:ALL.filter(function(r){return r.supplier===state.supplier;});}
+function monthRows(m){return baseRows().filter(function(r){return r.date&&r.date.slice(0,7)===m;});}
+function activeRows(){return state.month==='ALL'?baseRows():monthRows(state.month);}
+function tableRows(){
+  var rows=activeRows();
+  if(state.kw){var k=state.kw.toLowerCase();rows=rows.filter(function(r){
+    return (r.product+' '+r.desc+' '+r.sn+' '+r.supplier+' '+r.device+' '+r.robot).toLowerCase().indexOf(k)>=0;});}
+  return rows.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+}
+
+/* ---------- KPI ---------- */
+function renderKPI(){
+  var rows=activeRows(), n=rows.length, qty=sum(rows,function(r){return r.qty;});
+  var unclosed=rows.filter(function(r){return r.closure==='未闭环';}).length;
+  var handled=rows.filter(function(r){return r.status==='已处理';}).length;
+  var suppliers=uniq(rows.map(function(r){return r.supplier;})).length;
+  var idx=MONTHS.indexOf(state.month), prev=null;
+  if(state.month!=='ALL'&&idx>0){var p=monthRows(MONTHS[idx-1]);prev={rec:p.length,qty:sum(p,function(r){return r.qty;})};}
+  var dRec=prev?deltaHtml(n,prev.rec,' 条'):null, dQty=prev?deltaHtml(qty,prev.qty,' 件'):null;
+  var topS=countBy(rows,'supplier')[0], topD=countBy(rows,'defect_type')[0];
+  var cards=[
+    {label:state.month==='ALL'?'问题记录总数':'本月问题记录',val:n,unit:'条',foot:dRec||('覆盖 '+MONTHS.length+' 个有数据的月'),cls:dRec&&dRec.indexOf('up')>=0?'warn':''},
+    {label:state.month==='ALL'?'不良品总数量':'本月不良品数量',val:qty,unit:'件',foot:dQty||('累计不良品件数'),cls:dQty&&dQty.indexOf('up')>=0?'warn':''},
+    {label:'未闭环问题',val:unclosed,unit:'条',foot:'占比 '+pct(unclosed,n)+'% · 待返修/待返回',cls:'warn'},
+    {label:'已处理率',val:pct(handled,n),unit:'%',foot:'已处理 '+handled+' / '+n+' 条',cls:pct(handled,n)>=70?'good':'warn'},
+    {label:'涉及供应商',val:suppliers,unit:'家',foot:topS?('最多：'+esc(topS[0])+' '+topS[1]+' 条'):'—',cls:''},
+    {label:'主要不良类型',val:topD?topD[1]:0,unit:'条',foot:topD?esc(topD[0])+' · 占比 '+pct(topD[1],n)+'%':'—',cls:''}
+  ];
+  document.getElementById('kpis').innerHTML=cards.map(function(c){
+    return '<div class="kpi '+c.cls+'"><div class="k-label">'+c.label+'</div>'+
+      '<div class="k-val">'+c.val+'<span class="k-unit">'+c.unit+'</span></div>'+
+      '<div class="k-foot">'+c.foot+'</div></div>';}).join('');
+}
+
+/* ---------- 月度趋势 ---------- */
+function renderTrend(){
+  var rows=baseRows();
+  var stats=MONTHS.map(function(m){var g=rows.filter(function(r){return r.date&&r.date.slice(0,7)===m;});
+    return {m:m,rec:g.length,qty:sum(g,function(r){return r.qty;})};});
+  var W=780,H=310,L=46,R=52,T=22,B=62,iw=W-L-R,ih=H-T-B;
+  var maxRec=Math.max(1,Math.max.apply(null,stats.map(function(s){return s.rec;})));
+  var maxQty=Math.max(1,Math.max.apply(null,stats.map(function(s){return s.qty;})));
+  var step=iw/stats.length, bw=Math.min(64,step*0.46);
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="月度趋势">';
+  for(var i=0;i<=4;i++){
+    var y=T+ih-ih*i/4;
+    s+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#eef1f6" stroke-width="1"/>';
+    s+='<text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#8a95a8">'+Math.round(maxRec*i/4)+'</text>';
+    s+='<text x="'+(W-R+8)+'" y="'+(y+4)+'" font-size="11" fill="#c08a3a">'+Math.round(maxQty*i/4)+'</text>';
+  }
+  s+='<text x="'+(L-8)+'" y="'+(T-8)+'" text-anchor="end" font-size="10.5" fill="#8a95a8">条</text>';
+  s+='<text x="'+(W-R+8)+'" y="'+(T-8)+'" font-size="10.5" fill="#c08a3a">件</text>';
+  stats.forEach(function(d,i){
+    var cx=L+(i+0.5)*step, h=ih*d.rec/maxRec, x=cx-bw/2, y=T+ih-h;
+    var sel=state.month===d.m;
+    s+='<g class="wk-hit" data-m="'+d.m+'">';
+    if(sel)s+='<rect class="hit-bg" x="'+(cx-step/2+2)+'" y="'+T+'" width="'+(step-4)+'" height="'+ih+'" fill="rgba(132,98,232,.08)" rx="6"/>';
+    else s+='<rect class="hit-bg" x="'+(cx-step/2+2)+'" y="'+T+'" width="'+(step-4)+'" height="'+ih+'" fill="transparent" rx="6"/>';
+    s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+Math.max(h,1)+'" rx="4" fill="'+(sel?C.purple:'#c3b2f5')+'" opacity="'+(sel?1:.9)+'"/>';
+    if(d.rec>0)s+='<text x="'+cx+'" y="'+(y-6)+'" text-anchor="middle" font-size="11" font-weight="700" fill="'+(sel?C.purple:'#5b6b8c')+'">'+d.rec+'</text>';
+    s+='<text x="'+cx+'" y="'+(T+ih+20)+'" text-anchor="middle" font-size="12" font-weight="'+(sel?'700':'500')+'" fill="'+(sel?C.purple:'#5b6b8c')+'">'+monthShort(d.m)+'</text>';
+    s+='<text x="'+cx+'" y="'+(T+ih+36)+'" text-anchor="middle" font-size="10" fill="#98a2b3">'+d.m.slice(0,4)+'</text>';
+    s+='</g>';
+  });
+  var pts=stats.map(function(d,i){var cx=L+(i+0.5)*step;
+    return [cx,T+ih-ih*d.qty/maxQty];});
+  s+='<polyline points="'+pts.map(function(p){return p[0]+','+p[1];}).join(' ')+'" fill="none" stroke="'+C.orange+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  pts.forEach(function(p,i){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#fff" stroke="'+C.orange+'" stroke-width="2"/>';
+    if(stats[i].qty>0)s+='<text x="'+p[0]+'" y="'+(p[1]-11)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c47c14">'+stats[i].qty+'</text>';});
+  s+='</svg>';
+  var el=document.getElementById('trend');el.innerHTML=s;
+  el.querySelectorAll('.wk-hit').forEach(function(g){g.addEventListener('click',function(){
+    var m=g.getAttribute('data-m');state.month=(state.month===m?'ALL':m);
+    document.getElementById('f-month').value=state.month;render();});});
+}
+
+/* ---------- 月度汇总对比 ---------- */
+function renderMonthSummary(){
+  var base=baseRows();
+  var stats=MONTHS.map(function(m){
+    var g=base.filter(function(r){return r.date&&r.date.slice(0,7)===m;});
+    var unclosed=g.filter(function(r){return r.closure==='未闭环';}).length;
+    var handled=g.filter(function(r){return r.status==='已处理';}).length;
+    var td=countBy(g,'defect_type')[0];
+    return {m:m,rec:g.length,qty:sum(g,function(r){return r.qty;}),unclosed:unclosed,
+            handled:pct(handled,g.length),defect:td?td[0]:'—'};});
+  var maxRec=Math.max.apply(null,stats.map(function(s){return s.rec;}).concat([1]));
+  var h='<table><thead><tr><th>月份</th><th class="r">问题记录</th><th class="r">不良品数量</th>'+
+    '<th class="r">未闭环</th><th class="r">已处理率</th><th>主要不良类型</th><th style="width:150px">记录量占比</th></tr></thead><tbody>';
+  stats.forEach(function(s){
+    h+='<tr'+(state.month===s.m?' class="cur"':'')+' data-m="'+s.m+'" style="cursor:pointer">'+
+      '<td style="font-weight:700">'+monthFull(s.m)+'</td>'+
+      '<td class="r">'+s.rec+'</td><td class="r">'+s.qty+'</td>'+
+      '<td class="r"><span class="tag '+(s.unclosed>0?'red':'gray')+'">'+s.unclosed+'</span></td>'+
+      '<td class="r">'+s.handled+'%</td><td>'+esc(s.defect)+'</td>'+
+      '<td><div class="bar-track" style="height:14px"><div class="bar-fill" style="width:'+(s.rec/maxRec*100)+'%;background:var(--purple)"></div></div></td></tr>';
+  });
+  h+='</tbody></table>';
+  var el=document.getElementById('month-summary');el.innerHTML=h;
+  el.querySelectorAll('tr[data-m]').forEach(function(row){row.addEventListener('click',function(){
+    var m=row.getAttribute('data-m');state.month=(state.month===m?'ALL':m);
+    document.getElementById('f-month').value=state.month;render();});});
+}
+
+/* ---------- 环形 + 分布 ---------- */
+function donutSvg(dist,colors,centerVal,centerLab){
+  var total=sum(dist,function(d){return d[1];})||1,R=68,CX=100,CY=100,CIR=2*Math.PI*R,acc=0;
+  var segs=dist.map(function(d,i){var len=d[1]/total*CIR;
+    var out='<circle cx="'+CX+'" cy="'+CY+'" r="'+R+'" fill="none" stroke="'+(colors[d[0]]||PALETTE[i%PALETTE.length])+'" stroke-width="24" stroke-dasharray="'+len+' '+(CIR-len)+'" stroke-dashoffset="'+(-acc)+'" transform="rotate(-90 '+CX+' '+CY+')"/>';
+    acc+=len;return out;}).join('');
+  return '<svg viewBox="0 0 200 200" style="width:190px;flex:none">'+segs+
+    '<circle cx="100" cy="100" r="52" fill="#fff"/>'+
+    '<text x="100" y="96" text-anchor="middle" font-size="27" font-weight="700" fill="#1b2436">'+centerVal+'</text>'+
+    '<text x="100" y="118" text-anchor="middle" font-size="11" fill="#6d7a90">'+centerLab+'</text></svg>';
+}
+function distList(dist,total,colors){
+  return '<div class="dist-list">'+dist.map(function(d,i){
+    return '<div class="dist-row"><i style="background:'+(colors[d[0]]||PALETTE[i%PALETTE.length])+'"></i>'+
+      '<span class="t">'+esc(d[0])+'</span><span class="n">'+d[1]+'</span>'+
+      '<span class="p">'+pct(d[1],total)+'%</span></div>';}).join('')+'</div>';
+}
+function renderDonutCard(elId,dist,colors,centerVal,centerLab){
+  var total=sum(dist,function(d){return d[1];});
+  document.getElementById(elId).innerHTML='<div class="dist">'+donutSvg(dist,colors,centerVal,centerLab)+
+    distList(dist,total,colors)+'</div>';
+}
+function renderStackChart(elId,dist,colors,label){
+  var total=sum(dist,function(d){return d[1];})||1;
+  var bars='<div class="stack">'+dist.map(function(d,i){
+    var w=d[1]/total*100;
+    return '<div style="width:'+w+'%;background:'+(colors[d[0]]||PALETTE[i%PALETTE.length])+'" title="'+esc(d[0])+' '+d[1]+'">'+(w>9?d[1]:'')+'</div>';}).join('')+'</div>';
+  var leg='<div class="stack-legend">'+dist.map(function(d,i){
+    return '<span><i style="background:'+(colors[d[0]]||PALETTE[i%PALETTE.length])+'"></i>'+esc(d[0])+' '+d[1]+' ('+pct(d[1],total)+'%)</span>';}).join('')+'</div>';
+  document.getElementById(elId).innerHTML=bars+leg+
+    '<div class="hint" style="margin-top:10px">'+label+'合计 '+total+' 条</div>';
+}
+function renderBars(elId,dist,color,clickable){
+  var max=Math.max.apply(null,dist.map(function(d){return d[1];}).concat([1]));
+  document.getElementById(elId).innerHTML='<div class="bars">'+dist.map(function(d,i){
+    return '<div class="bar-row"'+(clickable?' data-name="'+esc(d[0])+'" style="cursor:pointer"':'')+'>'+
+      '<span class="t" title="'+esc(d[0])+'">'+esc(d[0])+'</span>'+
+      '<div class="bar-track"><div class="bar-fill" style="width:'+(d[1]/max*100)+'%;background:'+(typeof color==='function'?color(i):color)+'"></div></div>'+
+      '<span class="v">'+d[1]+'</span></div>';}).join('')+'</div>';
+  if(clickable)document.getElementById(elId).querySelectorAll('.bar-row').forEach(function(row){
+    row.addEventListener('click',function(){state.supplier=row.getAttribute('data-name');
+      document.getElementById('f-supplier').value=state.supplier;render();});});
+}
+function issueDist(rows){
+  var groups={};
+  rows.forEach(function(r){
+    var d=r.desc||'未填写';
+    if(d==='未填写')return;
+    if(!groups[d])groups[d]={n:0,p:{}};
+    groups[d].n++;
+    var p=r.product||'未填写';
+    groups[d].p[p]=(groups[d].p[p]||0)+1;
+  });
+  return Object.keys(groups).map(function(d){
+    var g=groups[d], ps=Object.keys(g.p);
+    ps.sort(function(a,b){return g.p[b]-g.p[a];});
+    return [d,g.n,ps[0]||'未填写'];
+  }).sort(function(a,b){return b[1]-a[1];}).slice(0,10);
+}
+function renderIssueBars(elId,dist,color){
+  var el=document.getElementById(elId);
+  if(!dist.length){el.innerHTML='<div class="empty">本周期无问题描述记录</div>';return;}
+  var max=Math.max.apply(null,dist.map(function(d){return d[1];}).concat([1]));
+  el.innerHTML='<div class="bars">'+dist.map(function(d,i){
+    return '<div class="bar-row wide" data-desc="'+esc(d[0])+'" style="cursor:pointer" title="'+esc(d[2])+' · '+esc(d[0])+'">'+
+      '<span class="t"><span class="issue-prod">'+esc(d[2])+'</span><span class="issue-desc">'+esc(d[0])+'</span></span>'+
+      '<div class="bar-track"><div class="bar-fill" style="width:'+(d[1]/max*100)+'%;background:'+(typeof color==='function'?color(i):color)+'"></div></div>'+
+      '<span class="v">'+d[1]+'</span></div>';}).join('')+'</div>';
+  el.querySelectorAll('.bar-row').forEach(function(row){
+    row.addEventListener('click',function(){
+      state.kw=row.getAttribute('data-desc');
+      document.getElementById('f-kw').value=state.kw;
+      renderTable();
+    });
+  });
+}
+
+/* ---------- 明细表 ---------- */
+function tagFor(v,map){
+  var cls=map[v]||'gray';return '<span class="tag '+cls+'">'+esc(v)+'</span>';
+}
+function renderTable(){
+  var rows=tableRows(),shown=state.all?rows:rows.slice(0,40);
+  document.getElementById('table-count').textContent='共 '+rows.length+' 条记录'+(rows.length>shown.length?'，当前显示前 '+shown.length+' 条':'');
+  document.getElementById('btn-more').style.display=(rows.length>40?'':'none');
+  document.getElementById('btn-more').textContent=state.all?'仅显示前 40 条':'显示全部 '+rows.length+' 条';
+  document.getElementById('table-desc').textContent=(state.month==='ALL'?'全部月份':monthFull(state.month))+
+    ' · '+(state.supplier==='ALL'?'全部供应商':esc(state.supplier))+' · 按日期倒序';
+  var statusTag={'已处理':'green','进行中':'orange','未填写':'gray'};
+  var closureTag={'已返回':'green','已寄出返修':'blue','未闭环':'red'};
+  document.getElementById('tbody').innerHTML=shown.length?shown.map(function(r){
+    return '<tr><td>'+esc(r.date||'—')+'</td><td>'+(r.date?esc(r.date.slice(0,7)):'无日期')+'</td>'+
+      '<td>'+esc(r.supplier)+'</td><td>'+esc(r.product)+'</td>'+
+      '<td>'+tagFor(r.defect_type,{'功能不良':'red','配件不良':'orange','外观不良':'blue','未分类':'gray'})+'</td>'+
+      '<td>'+esc(r.batch)+'</td><td style="font-weight:700">'+r.qty+'</td>'+
+      '<td>'+tagFor(r.status,statusTag)+'</td><td>'+tagFor(r.closure,closureTag)+'</td>'+
+      '<td class="desc-cell" title="'+esc(r.desc)+'">'+esc(r.desc||'—')+'</td></tr>';}).join(''):
+    '<tr><td colspan="10" class="empty">没有符合条件的记录</td></tr>';
+}
+
+/* ---------- 说明 ---------- */
+function renderNote(){
+  var undated=META.undated_records;
+  var noType=ALL.filter(function(r){return r.defect_type==='未分类';}).length;
+  var noBatch=ALL.filter(function(r){return r.batch==='未标注';}).length;
+  var noStatus=ALL.filter(function(r){return r.status==='未填写';}).length;
+  var cur=MONTHS.length?MONTHS[MONTHS.length-1]:'';
+  document.getElementById('note').innerHTML='<b>口径说明</b>'+
+    '<ul>'+
+    '<li>月口径：按自然月（YYYY-MM）聚合，共 '+MONTHS.length+' 个有数据的月；'+esc(META.date_min)+' ~ '+esc(META.date_max)+'。'+
+      (cur?'<b>'+monthFull(cur)+' 为进行中月份</b>，数据尚不完整，环比解读请留意。':'')+'</li>'+
+    '<li>数据源为多维表格「'+esc(META.source_title)+'」下 '+META.table_count+' 张按供应商拆分的数据表，共 '+META.total_records+' 条记录；其中 '+META.dated_records+' 条有日期、'+undated+' 条无日期（不计入月度趋势，但计入累计）。</li>'+
+    '<li>字段在各供应商表间不完全一致，已做归并：不良类型未分类 '+noType+' 条、批次未标注 '+noBatch+' 条、处理状态未填写 '+noStatus+' 条，均如实计入分布。</li>'+
+    '<li>「闭环」按是否填写寄出返修日期 / 返回时间判定：已返回 &gt; 已寄出返修 &gt; 未闭环；「处理状态」取自原表字段，两者口径不同。</li>'+
+    '<li>检验数量字段仅部分表填写且多为批次总量，故未用于计算不良率，避免重复计数误导。</li>'+
+    '</ul>';
+}
+
+/* ---------- 月份快捷切换 ---------- */
+function renderMonthChips(){
+  var base=baseRows();
+  var html='<span class="lab">月统计切换</span>'+
+    '<button class="chip'+(state.month==='ALL'?' on':'')+'" data-m="ALL">全部月份<span class="cnt">'+base.length+'</span></button>';
+  MONTHS.forEach(function(m){
+    var n=base.filter(function(r){return r.date&&r.date.slice(0,7)===m;}).length;
+    html+='<button class="chip'+(state.month===m?' on':'')+'" data-m="'+m+'">'+
+      monthFull(m)+'<span class="cnt">'+n+'</span></button>';
+  });
+  var el=document.getElementById('month-chips');
+  el.innerHTML=html;
+  el.querySelectorAll('.chip').forEach(function(b){
+    b.addEventListener('click',function(){
+      state.month=b.getAttribute('data-m');
+      document.getElementById('f-month').value=state.month;
+      render();
+    });
+  });
+}
+
+/* ---------- 全局渲染 ---------- */
+function render(){
+  activeRows();
+  renderMonthChips();
+  var periodTxt=state.month==='ALL'?'全部月份':monthFull(state.month);
+  ['pt-defect','pt-status','pt-closure','pt-batch','pt-supplier','pt-product','pt-issue'].forEach(function(id){
+    var e=document.getElementById(id);if(e)e.textContent=periodTxt;});
+  document.getElementById('scope-badge').textContent=state.supplier==='ALL'?'全部供应商':state.supplier;
+  document.getElementById('range-text').textContent=META.date_min+' ~ '+META.date_max+' · '+META.total_records+' 条记录 · '+META.table_count+' 张数据表';
+  document.getElementById('stamp').innerHTML='数据更新：'+esc(META.generated_at)+
+    (LIVE?' <span style="color:var(--green)">● 在线自动同步</span>':' <span style="color:var(--sub)">● 内嵌快照</span>')+
+    '<br>数据范围：'+(state.month==='ALL'?'全部月份':esc(monthFull(state.month)));
+  var rows=activeRows();
+  renderKPI();renderTrend();renderMonthSummary();
+  renderDonutCard('defect-donut',countBy(rows,'defect_type'),DEFECT_COLORS,rows.length,'问题记录');
+  renderStackChart('status-chart',countBy(rows,'status'),STATUS_COLORS,'处理状态');
+  renderStackChart('closure-chart',countBy(rows,'closure'),CLOSURE_COLORS,'闭环状态');
+  renderStackChart('batch-chart',countBy(rows,'batch').slice(0,7),{},'批次');
+  renderBars('supplier-bar',countBy(rows,'supplier').slice(0,10),C.purple,true);
+  renderBars('product-bar',countBy(rows,'product').slice(0,10),function(i){return PALETTE[i%PALETTE.length];},false);
+  renderIssueBars('issue-bar',issueDist(rows),function(i){return PALETTE[(i+2)%PALETTE.length];});
+  renderTable();renderNote();
+}
+
+/* ---------- 交互 ---------- */
+function initSelectors(){
+  var sup=document.getElementById('f-supplier');
+  sup.innerHTML='<option value="ALL">全部供应商（'+META.table_count+' 张表）</option>'+
+    META.suppliers.map(function(s){return '<option value="'+esc(s)+'">'+esc(s)+'</option>';}).join('');
+  sup.value=state.supplier;
+  sup.addEventListener('change',function(){state.supplier=sup.value;render();});
+  var mo=document.getElementById('f-month');
+  mo.innerHTML='<option value="ALL">全部月份（累计）</option>'+MONTHS.map(function(m){
+    return '<option value="'+m+'">'+esc(monthFull(m))+'</option>';}).join('');
+  mo.value=state.month;
+  mo.addEventListener('change',function(){state.month=mo.value;render();});
+  var kw=document.getElementById('f-kw');
+  kw.value=state.kw;
+  kw.addEventListener('input',function(){state.kw=kw.value.trim();renderTable();});
+  document.getElementById('btn-reset').addEventListener('click',function(){
+    state={supplier:'ALL',month:'ALL',kw:'',all:false};
+    try{sessionStorage.removeItem(STATE_KEY);}catch(e){}
+    sup.value='ALL';mo.value='ALL';kw.value='';render();});
+  document.getElementById('btn-more').addEventListener('click',function(){state.all=!state.all;renderTable();});
+  document.getElementById('btn-export').addEventListener('click',exportCSV);
+  document.getElementById('btn-refresh').addEventListener('click',refreshData);
+}
+/* ---------- 刷新数据 ---------- */
+function toast(msg,ok){
+  var t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';
+    t.style.cssText='position:fixed;top:18px;right:18px;z-index:9999;padding:11px 16px;border-radius:9px;'+
+      'font-size:13px;box-shadow:0 6px 22px rgba(20,40,80,.18);max-width:380px;display:none;line-height:1.5';
+    document.body.appendChild(t);}
+  t.textContent=msg;
+  t.style.background=ok?'#e8f7f1':'#fdeeee';
+  t.style.color=ok?'#12996b':'#e14b4b';
+  t.style.border='1px solid '+(ok?'#b8e6d2':'#f4c9c9');
+  t.style.display='block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer=setTimeout(function(){t.style.display='none';},4500);
+}
+function refreshData(){
+  var btn=document.getElementById('btn-refresh'), old=btn.textContent;
+  btn.disabled=true;btn.textContent='刷新中…';
+  var url=(location.protocol==='http:'||location.protocol==='https:')?'/api/refresh':'http://127.0.0.1:8899/api/refresh';
+  var done=false;
+  var timer=setTimeout(function(){if(done)return;done=true;
+    btn.disabled=false;btn.textContent=old;
+    toast('刷新超时（超过 2 分钟），请检查本地同步服务',false);},120000);
+  fetch(url,{cache:'no-store'})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(done)return;done=true;clearTimeout(timer);
+      if(j.ok){
+        try{sessionStorage.setItem(STATE_KEY,JSON.stringify(state));}catch(e){}
+        btn.textContent='刷新成功';
+        toast('刷新成功：'+j.message,true);
+        setTimeout(function(){location.reload();},900);
+      }else{
+        btn.disabled=false;btn.textContent=old;
+        toast((j.busy?'':'刷新失败：')+j.message,false);
+      }
+    })
+    .catch(function(e){
+      if(done)return;done=true;clearTimeout(timer);
+      btn.disabled=false;btn.textContent=old;
+      try{sessionStorage.setItem(STATE_KEY,JSON.stringify(state));}catch(e2){}
+      toast('同步服务未运行，正在载入本地最新数据（更新于 '+META.generated_at+'）；如需实时拉取请双击「启动看板服务.bat」',true);
+      setTimeout(function(){location.reload();},1000);
+    });
+}
+
+function exportCSV(){
+  var rows=tableRows();
+  var head=['日期','月份','供应商','不良品','不良类型','批次','数量','处理状态','闭环','问题描述','临时应对策略','设备编号','机器人编号'];
+  var lines=[head.join(',')];
+  rows.forEach(function(r){lines.push([
+    r.date||'',r.date?r.date.slice(0,7):'',r.supplier,r.product,r.defect_type,r.batch,r.qty,
+    r.status,r.closure,r.desc,r.strategy,r.device,r.robot
+  ].map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(','));});
+  var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='质量看板明细_'+(state.month==='ALL'?'全部月份':state.month)+'.csv';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+}
+initSelectors();render();
+})();
+</script>
+</body>
+</html>
