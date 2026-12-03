@@ -39,12 +39,23 @@ if (!OFFLINE) {
   }
 }
 
-async function http(url, opts = {}) {
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// 带限流重试的 HTTP 请求：飞书偶发 1254290/429 TooManyRequest 时指数退避重试
+async function http(url, opts = {}, attempt = 0) {
+  const MAX_RETRY = 5;
   const res = await fetch(url, opts);
   const text = await res.text();
   let json;
   try { json = JSON.parse(text); } catch { throw new Error(`非JSON响应 ${res.status}: ${text.slice(0, 200)}`); }
   if (json.code !== undefined && json.code !== 0) {
+    const isRateLimit = json.code === 1254290 || json.code === 1254291 || json.code === 429 || res.status === 429;
+    if (isRateLimit && attempt < MAX_RETRY) {
+      const wait = Math.min(1500 * Math.pow(2, attempt), 12000);
+      console.log(`[sync] 飞书限流(code=${json.code})，${(wait / 1000).toFixed(1)}s 后重试 ${attempt + 1}/${MAX_RETRY}`);
+      await sleep(wait);
+      return http(url, opts, attempt + 1);
+    }
     const hint = json.code === 99991663 || json.code === 99991672
       ? '（请确认自建应用已开通「多维表格」读取权限，并将该多维表格添加为应用可用范围）' : '';
     throw new Error(`API code=${json.code} msg=${json.msg} ${hint}`);
@@ -105,10 +116,10 @@ const asDate = v => {
   if (!v) return null;
   // 飞书日期是东八区零点的毫秒时间戳；toISOString() 按 UTC 会少一天，先 +8h 再取日期
   if (typeof v === 'number') return new Date(v + 8 * 3600 * 1000).toISOString().slice(0, 10);
+  // ISO 字符串带 +08:00 时区时也按东八区取日期，避免被当成 UTC
   const m = String(v).match(/^(\d{4}-\d{2}-\d{2})/);
   return m ? m[1] : String(v).slice(0, 10);
 };
-
 function isoWeek(date) {
   if (!date) return null;
   const dt = new Date(`${date}T00:00:00Z`);
