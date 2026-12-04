@@ -60,4 +60,5 @@ jobs:
 
       - name: 部署到 GitHub Pages
         id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@v4
