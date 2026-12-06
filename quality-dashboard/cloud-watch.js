@@ -16,6 +16,7 @@
     || "https://ai2robotics.feishu.cn/wiki/O9CgwmQqlimfXLkNmYTctwbUnUb";
   var BASE = (window.LIVE_DATA && window.LIVE_DATA.meta && window.LIVE_DATA.meta.generated_at) || "";
   var FILTER_KEY = "cloud_watch_filters";
+  var VIEW_KEY = "cloud_watch_view";
   var nextAt = Date.now() + POLL;
   var busy = false, reloadPending = false;
 
@@ -142,10 +143,17 @@
       .catch(function () { /* 静态托管没带状态文件时忽略 */ });
   }
 
-  /* ---------------- 筛选条件跨刷新保留 ---------------- */
+  /* ---------------- 筛选条件 / 视图状态跨刷新保留 ----------------
+     保存：三个筛选框 +「显示全部」展开状态 + 当前滚动位置。
+     这样自动重载后，读者之前看到的视图原样还原，不用重新点一遍。 */
   function snapshotFilters() {
     var out = {}, els = document.querySelectorAll(".filters select[id], .filters input[id]");
     for (var i = 0; i < els.length; i++) out[els[i].id] = els[i].value;
+    // 「显示全部」按钮：文本为「仅显示前 40 条」代表处于展开态
+    var more = document.getElementById("btn-more");
+    out.__showAll = !!(more && more.textContent && more.textContent.indexOf("仅显示前") >= 0);
+    // 滚动位置（兼容各浏览器）
+    out.__scrollY = Math.round(window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0);
     try { sessionStorage.setItem(FILTER_KEY, JSON.stringify(out)); } catch (e) {}
   }
   function restoreFilters() {
@@ -156,12 +164,27 @@
     var snap;
     try { snap = JSON.parse(raw); } catch (e) { return; }
     Object.keys(snap || {}).forEach(function (id) {
+      if (id.indexOf("__") === 0) return; // 跳过以 __ 开头的视图状态字段
       var el = document.getElementById(id);
       if (!el || el.value === snap[id]) return;
       el.value = snap[id];
       try { el.dispatchEvent(new Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true })); }
       catch (e) {}
     });
+    // 还原「显示全部」：若之前是展开态，自动点一下按钮切回全部
+    if (snap.__showAll) {
+      var more = document.getElementById("btn-more");
+      if (more && more.style.display !== "none" && more.textContent.indexOf("显示全部") >= 0) {
+        try { more.click(); } catch (e) {}
+      }
+    }
+    // 还原滚动位置（表格展开后高度变化，延迟一拍再滚更稳）
+    if (typeof snap.__scrollY === "number" && snap.__scrollY > 0) {
+      var y = snap.__scrollY;
+      setTimeout(function () {
+        try { window.scrollTo(0, y); } catch (e) {}
+      }, 200);
+    }
   }
 
   /* ---------------- 检查数据更新 ---------------- */
@@ -218,4 +241,17 @@
   window.addEventListener("focus", onShow);
 
   window.addEventListener("load", function () { setTimeout(restoreFilters, 60); });
+
+  /* 实时留存视图状态：用户点「显示全部」或滚动时立即记一笔，
+     这样自动重载、手动 F5、关标签再打开都能还原，不用重新点回去。 */
+  var moreBtn = document.getElementById("btn-more");
+  if (moreBtn) {
+    moreBtn.addEventListener("click", function () { setTimeout(snapshotFilters, 0); });
+  }
+  var scrollTimer = null;
+  window.addEventListener("scroll", function () {
+    if (scrollTimer) return;
+    scrollTimer = setTimeout(function () { scrollTimer = null; snapshotFilters(); }, 400);
+  }, { passive: true });
+  window.addEventListener("beforeunload", snapshotFilters);
 })();
