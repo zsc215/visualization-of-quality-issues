@@ -1,0 +1,2 @@
+# GitHub Pages deploy trigger. Updated to force a fresh deployment.
+2026-12-08T18:37:45.659326
