@@ -56,6 +56,8 @@ jobs:
       - name: 准备发布目录（只放看板运行文件）
         run: |
           mkdir -p site/data
+          sed -i "s|location.reload();|location.href=location.pathname+'?t='+Date.now()+location.hash;|" quality-dashboard/cloud-watch.js
+          sed -i -E 's|dashboard_data\.js(\?[^"]*)?"|dashboard_data.js?v='$(date +%s)'"|' quality-dashboard/index.html quality-dashboard/monthly.html quality-dashboard/daily.html
           cp quality-dashboard/index.html quality-dashboard/dashboard_data.js quality-dashboard/cloud-watch.js site/
           cp quality-dashboard/monthly.html quality-dashboard/daily.html site/ 2>/dev/null || cp "quality-dashboard/新建文件夹/monthly.html" "quality-dashboard/新建文件夹/daily.html" site/
           cp quality-dashboard/data/sync_status.json site/data/ 2>/dev/null || true
