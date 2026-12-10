@@ -51,6 +51,7 @@ jobs:
           git config user.email "dashboard-bot@users.noreply.github.com"
           git add _deploy_trigger.txt quality-dashboard/dashboard_data.js quality-dashboard/data/sync_status.json
           git diff --staged --quiet || git commit -m "chore: trigger pages deploy [skip ci]"
+          git pull --rebase origin main
           git push
 
       - name: 准备发布目录（只放看板运行文件）
