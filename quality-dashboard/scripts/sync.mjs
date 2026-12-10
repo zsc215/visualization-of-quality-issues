@@ -49,9 +49,9 @@ async function http(url, opts = {}, attempt = 0) {
   let json;
   try { json = JSON.parse(text); } catch { throw new Error(`非JSON响应 ${res.status}: ${text.slice(0, 200)}`); }
   if (json.code !== undefined && json.code !== 0) {
-    const isRateLimit = json.code === 1254290 || json.code === 1254291 || json.code === 429 || res.status === 429;
+    const isRateLimit = json.code === 1254290 || json.code === 1254291 || json.code === 1254607 || json.code === 429 || res.status === 429;
     if (isRateLimit && attempt < MAX_RETRY) {
-      const wait = Math.min(1500 * Math.pow(2, attempt), 12000);
+      const wait = Math.min(3000 * Math.pow(2, attempt), 30000);
       console.log(`[sync] 飞书限流(code=${json.code})，${(wait / 1000).toFixed(1)}s 后重试 ${attempt + 1}/${MAX_RETRY}`);
       await sleep(wait);
       return http(url, opts, attempt + 1);
@@ -88,7 +88,7 @@ async function listRecords(token, tableId) {
   const out = [];
   let pageToken = '';
   do {
-    const url = `${API}/bitable/v1/apps/${BASE_TOKEN}/tables/${tableId}/records?page_size=500` +
+    const url = `${API}/bitable/v1/apps/${BASE_TOKEN}/tables/${tableId}/records?page_size=100` +
       (pageToken ? `&page_token=${encodeURIComponent(pageToken)}` : '');
     const j = await http(url, { headers: { Authorization: `Bearer ${token}` } });
     for (const item of (j.data.items || [])) {
