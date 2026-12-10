@@ -49,7 +49,7 @@ jobs:
           echo "last sync: $(date -u '+%Y-%m-%d %H:%M:%S UTC')" > _deploy_trigger.txt
           git config user.name "dashboard-bot"
           git config user.email "dashboard-bot@users.noreply.github.com"
-          git add _deploy_trigger.txt
+          git add _deploy_trigger.txt quality-dashboard/dashboard_data.js quality-dashboard/data/sync_status.json
           git diff --staged --quiet || git commit -m "chore: trigger pages deploy [skip ci]"
           git push
 
