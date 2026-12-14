@@ -2,9 +2,7 @@ name: 每日问题收集表 → 质量看板自动同步
 
 # 定时：每 5 分钟拉一次飞书数据，并重新发布到 GitHub Pages。
 on:
-  schedule:
-    - cron: '*/5 * * * *'
-  workflow_dispatch:   # 允许在 GitHub 页面手动点「Run workflow」立即同步
+  workflow_dispatch:   # 由 cron-job.org 每 5 分钟触发
 
 concurrency:
   group: dashboard-sync
