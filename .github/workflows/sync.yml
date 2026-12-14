@@ -43,6 +43,7 @@ jobs:
 
             # 每次提交时间戳，强制 GitHub Pages 重新发布
       - name: 写入时间戳触发 Pages 重新发布
+        continue-on-error: true
         run: |
           echo "last sync: $(date -u '+%Y-%m-%d %H:%M:%S UTC')" > _deploy_trigger.txt
           git config user.name "dashboard-bot"
