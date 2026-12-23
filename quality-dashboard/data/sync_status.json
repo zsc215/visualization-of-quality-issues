@@ -1,7 +1,5 @@
 {
-  "ok": true,
-  "last_error": "",
-  "last_checked_at": "2026-12-24 00:36:08",
-  "total_records": 369,
-  "generated_at": "2026-12-24 00:36:08"
+  "ok": false,
+  "last_error": "API code=2200 msg=check app tenant fail ",
+  "last_checked_at": "2026-12-24 00:40:44"
 }
