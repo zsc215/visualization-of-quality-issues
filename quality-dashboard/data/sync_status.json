@@ -1,5 +1,7 @@
 {
-  "ok": false,
-  "last_error": "fetch failed",
-  "last_checked_at": "2026-12-25 06:50:51"
+  "ok": true,
+  "last_error": "",
+  "last_checked_at": "2026-12-25 06:56:25",
+  "total_records": 369,
+  "generated_at": "2026-12-25 06:56:25"
 }
