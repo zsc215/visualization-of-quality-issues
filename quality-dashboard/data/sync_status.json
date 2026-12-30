@@ -1,7 +1,5 @@
 {
-  "ok": true,
-  "last_error": "",
-  "last_checked_at": "2026-12-30 12:52:22",
-  "total_records": 445,
-  "generated_at": "2026-12-30 12:52:22"
+  "ok": false,
+  "last_error": "API code=1255002 msg=Something went wrong. Please contact technical support at https://applink.feishu.cn/client/helpdesk/open?id=6626260912531570952 ",
+  "last_checked_at": "2026-12-30 12:56:12"
 }
