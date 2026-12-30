@@ -1,7 +1,5 @@
 {
-  "ok": true,
-  "last_error": "",
-  "last_checked_at": "2026-12-30 08:56:54",
-  "total_records": 445,
-  "generated_at": "2026-12-30 08:56:54"
+  "ok": false,
+  "last_error": "API code=1254002 msg=Fail ",
+  "last_checked_at": "2026-12-30 09:02:52"
 }
